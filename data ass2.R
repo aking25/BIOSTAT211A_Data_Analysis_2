@@ -70,7 +70,7 @@ ggplot(df,aes(x=lev,y=stud.res,label=cty)) + geom_point(color="blue") + geom_tex
 #testing some random interactions with ancova: poverty x unemployment, poverty x hsgrad, poverty x region
 summary(aov(crimerate_1000 ~poverty*unemp,data=df))
 summary(aov(crimerate_1000 ~poverty*hsgrad,data=df))
-summary(aov(crimerate_1000 ~poverty*region,data=df))
+summary(aov(crimerate_1000 ~poverty*region,data=df)) #this one had the lowest p-value, so going to focus here
 
 ancova_model<-aov(crimerate_1000 ~region*poverty,data=df)
 summary(ancova_model)
@@ -84,6 +84,9 @@ model3 <- lm(crimerate_1000 ~ log_docrate + log_popdensity + poverty + pop18 + u
 
 #model 4 with interaction between region*poverty
 model4 <- lm(crimerate_1000 ~ log_docrate + log_popdensity + pop18 + unemp +region*poverty, data=df)
+summary(model4)
+anova(model2, model3, model4)    # F-test for the interaction
+AIC(model2, model3, model4) #shows that model 4 has the lowest AIC
 
 #plot to show violation of slopes
 ggplot(df,aes(x=poverty,y=crimerate_1000,color=as.factor(region))) + geom_point() + geom_smooth(method="lm") + theme_bw()
