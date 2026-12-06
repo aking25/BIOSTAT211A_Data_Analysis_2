@@ -10,16 +10,8 @@ docrate_1000 <-(df$docs/df$pop)*1000
 bedrate_1000 <-(df$beds/df$pop*1000)
 popdensity <- (df$pop/df$area)
 
-df$docrate_1000   <- docrate_1000
-df$bedrate_1000   <- bedrate_1000
-df$popdensity     <- popdensity
-df$crimerate_1000 <- crimerate_1000
-
 log_popdensity <- log(popdensity)
-df$log_popdensity <- log_popdensity
-
 log_docrate <- log(df$docrate_1000)
-df$log_docrate <- log_docrate
 
 df$region <-factor(df$region, levels = 1:4, labels = c("Northeast", "North Central", "South", "West"))
 
@@ -31,7 +23,6 @@ boxplot(crimerate_1000 ~ df$region, main = "Crime Rate Across Cities, by Region"
 #pairwise relationships
 install.packages("GGally")
 library(GGally)
-
 ggpairs(df, columns = c("popdensity", "pop18", "pop65", "hsgrad", "bagrad", "poverty", "unemp", "pcincome", "docrate_1000", "bedrate_1000", "crimerate_1000"), columnLabels = c("pop density", "pop age 18-34", "pop age 65+", "% hsgrad", "% bagrad", "% poverty", "% unemp", "per capita income", "physician rate", "hosp bed rate", "crime rate"))
 
 #add loess curve
