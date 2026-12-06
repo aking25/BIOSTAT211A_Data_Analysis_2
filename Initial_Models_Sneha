@@ -1,0 +1,71 @@
+########################Initial Models##########################################
+#Model 1: CRM_1000 with unadjusted predictors
+model1 <- lm(CRM_1000 ~ ., data=predictors)
+summary(model1)
+#R^2=0.4546
+#AdjR^2=0.4419
+confint(model1)
+#VIF
+vif(model1)
+#Highest VIF noted for bagrad (6.62), followed by #INC_1000 (4.76) and hsgrad (4.05).
+#None of the predictors have VIF>10.
+#Population density has the lowest VIF (1.30).
+#May exclude bagrad?
+#Model 2: CRM_1000 with unadjusted predictors + region
+model2 <- lm(CRM_1000 ~ . + cdi$region, data=predictors)
+summary(model2)
+confint(model2)
+vif(model2)
+#Better fit for reference model; higher R^2 and adjusted R^2
+
+anova(model1,model2)
+plot(model2)
+#Violation of linearity- evidence of nonlinearity at higher fitted values w/ down-
+#wards trend
+#Violation of normality of residuals with outliers at tail (6 especially)
+#e/o heteroscedasticity (increased variability with increased residual values)
+#Residuals vs. leverage- 6 has high leverage and large standardized residual, 
+#418 and 53 on lower end
+
+#Identify potentially influential observations
+cdi[c(6,53,215,418),]
+
+
+#Log-transformed physician rate
+model3 <- update(model2, . ~ . - DOCS_1000 + log_DOCS_1000)
+summary(model3)
+confint(model3)
+vif(model3)
+plot(model3)
+AIC(model2,model3)
+#Improvement in model fit after application of log-transformed physician rate
+#adjusted R^2 increase to 0.5753, R^2=0.5879
+#Mild increase in VIF following log transformation (3.38 to 4.40)
+#Plot violation of linearity, residuals in tail outliers/departure from residual
+#normality, heteroscedasticity, 6
+
+#Log-transformed population density
+model4 <- update(model2, . ~ . - density + log_density)
+summary(model4)
+confint(model4)
+vif(model4)
+plot(model4)
+#R^2=0.5266, Adj R^2=0.5122
+#Log-transformed hospital bed rate
+model5 <- update(model2, . ~ . - BEDS_1000 + log_BEDS_1000)
+summary(model5)
+confint(model5)
+vif(model5)
+plot(model5)
+
+#All three log-transformed predictors
+model6 <- update(model2, . ~ . - DOCS_1000 - density -
+                   BEDS_1000 + log_DOCS_1000 +
+                   log_density + log_BEDS_1000)
+summary(model6)
+confint(model6)
+vif(model6)
+plot(model6)
+
+AIC(model2, model3, model4, model5, model6)
+
