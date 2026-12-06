@@ -21,19 +21,11 @@ df$log_docrate <- log_docrate
 
 df$region <-factor(df$region, levels = 1:4, labels = c("Northeast", "North Central", "South", "West"))
 
-#marginal distributions
+#some marginal distributions
 hist(crimerate_1000, seq(0, 300, by=25), xlab = "Crime Rate per 1000 Persons", main = "Crime Rate Across Cities")
 boxplot(crimerate_1000, main = "Crime Rate Across Cities", ylab = "Crime Rate per 1000 Persons")
 boxplot(crimerate_1000 ~ df$region, main = "Crime Rate Across Cities, by Region", ylab = "Crime Rate per 1000 Persons", xlab= "Region of U.S.")
 
-#add to paper
-hist(popdensity, seq(0, 35000, by=1000), xlab = "Population per Square Mile of Land Area", main = "Distribution of Population Density")
-
-hist(df$pop18, xlab= "Percent of total population in age range 18-34", main="% Population Age 18-34 Across Cities")
-boxplot(df$pop18, ylab= "Percent of total population in age range 18-34", main="% Population Age 18-34 Across Cities")
-
-hist(df$pop65, xlab= "Percent of total population age 65+", main="% Population Age 65+ Across Cities")
-boxplot(df$pop65, ylab= "Percent of total population age 65+", main="% Population Age 65+ Across Cities")
 
 #pairwise relationships
 install.packages("GGally")
@@ -44,10 +36,7 @@ ggpairs(df, columns = c("popdensity", "pop18", "pop65", "hsgrad", "bagrad", "pov
 #add loess curve
 ggpairs(df, columns = c("popdensity", "pop18", "pop65", "hsgrad", "bagrad", "poverty", "unemp", "pcincome", "docrate_1000", "bedrate_1000", "crimerate_1000"), lower = list(continuous = wrap("smooth_loess", alpha = 0.3, size = 0.8, color = "blue")))
 
-#log pop denisty less skewed than pop density
-ggpairs(df, columns = c("crimerate_1000", "log_popdensity", "popdensity"))
-
-#included log terms
+#ggpairs with log terms
 ggpairs(df, columns = c("crimerate_1000", "pop18", "log_popdensity", "log_docrate", "bedrate_1000", "hsgrad", "bagrad", "poverty", "unemp", "pcincome"), lower = list(continuous = wrap("smooth_loess", alpha = 0.3, size = 0.8, color = "blue")))
 
 #models
