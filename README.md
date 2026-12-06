@@ -1,1 +1,1 @@
-# BIOSTAT211A_Data_Analaysis_2
+# BIOSTAT211A_Data_Analysis_2
