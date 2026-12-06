@@ -48,16 +48,22 @@ library(olsrr) #alternate leverage vs residuals plot
 library(car) #VIF function
 
 #model 1 with all variables
-model_all <- lm(crimerate_1000~log_docrate+bedrate_1000+log_popdensity+hsgrad+poverty+pop18+pop65+bagrad+unemp+pcincome, data=df)
-summary (model_all)
-vif(model_all) #VIF 5.72 for pcincome, 6.7 for bagrad
-stepAIC(model_all,direction="backward") 
-#lowest AIC=2684.59 for model: crimerate_1000 ~ log_docrate + log_popdensity + poverty + pop18 + unemp
+model1 <- lm(crimerate_1000~log_docrate+bedrate_1000+log_popdensity+hsgrad+poverty+pop18+pop65+bagrad+unemp+pcincome, data=df)
+summary (model1)
+vif(model1) #VIF 5.72 for pcincome, 6.7 for bagrad
 
 #model 2 determined using AIC
-back.model<-stepAIC(model_all,direction="backward",trace=TRUE)
-nullmodel<-lm(crime_1000~1,data=df)
-stepAIC(nullmodel,direction="forward", scopethi=list(lower=nullmodel,upper=~log_docrate+bedrate_1000+log_popdensity+hsgrad+poverty+pop18+pop65+bagrad+unemp+pcincome))
+stepAIC(model1,direction="backward") 
+#lowest AIC=2684.59 for backward model: crimerate_1000 ~ log_docrate + log_popdensity + poverty + pop18 + unemp
+
+nullmodel<-lm(crimerate_1000~1,data=df)
+stepAIC(nullmodel,direction="forward",
+        scope=list(lower=nullmodel,upper=~log_docrate+bedrate_1000+log_popdensity+hsgrad+poverty+pop18+pop65+bagrad+unemp+pcincome))
+
+for.model<-stepAIC(nullmodel,direction="forward",
+                   scope=list(lower=nullmodel,upper=~log_docrate+bedrate_1000+log_popdensity+hsgrad+poverty+pop18+pop65+bagrad+unemp+pcincome),trace=FALSE)
+summary(for.model)
+#lowest AIC=2684.59 for forward model: crimerate_1000 ~ poverty + log_popdensity + log_docrate + pop18 + unemp
 
 model2 <- lm(crimerate_1000 ~ log_docrate + log_popdensity + poverty + pop18 + unemp, data=df)
 summary(model2)
