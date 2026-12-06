@@ -91,20 +91,3 @@ model4 <- lm(crimerate_1000 ~ log_docrate + log_popdensity + pop18 + unemp +regi
 #plot to show violation of slopes
 ggplot(df,aes(x=poverty,y=crimerate_1000,color=as.factor(region))) + geom_point() + geom_smooth(method="lm") + theme_bw()
 
-#testing for random polynomials... for example is population density polynomial? 
-#fit a regression model with quadratic and cubic trends
-df$popsquared <-df$popdensity^2
-df$popcubed <-df$popdensity^3
-
-model.polynomial<-lm(crimerate_1000~popdensity+popsquared+popcubed,data=df)
-summary(model.polynomial) 
-
-model.polynomial2<-lm(crimerate_1000~popdensity,data=df)
-summary(model.polynomial2)
-
-model.polynomial3<-lm(crimerate_1000~popdensity+popsquared,data=df)
-summary(model.polynomial3) 
-
-crPlots(model.polynomial) #no polynomial trends, keep original... 
-crPlots(model.polynomial2)
-crPlots(model.polynomial3) 
