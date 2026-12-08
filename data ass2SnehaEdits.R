@@ -146,7 +146,7 @@ plot(model5)
 #Residuals vs. levg with 6(although smaller standardized residual), 407, and 362 and poss influentials 
 
 
-#Model 6: log-transformation of outcome without poverty interaction
+#Model 6: log-transformation of outcome without poverty:region interaction
 model6 <- update(model5, .~.-region:poverty)
 summary(model6)
 #R^2=0.5039, AdjR^2=0.4946
