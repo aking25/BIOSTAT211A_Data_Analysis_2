@@ -128,8 +128,12 @@ par(mfrow=c(1,1))
 #Mild evidence of nolinearity, still some deviation in tail of QQ plot from residual normality,
 #scale-location with heteroscedasticity but improved, residuals vs. lvg now w/ 123, 128, 405 indicated
 #Regression diagnostics similar to 3wo6 even with interaction terms
-AIC(model3, model4, model3wo6, model4wo6)
-#A1C model 3 3853.696, 3841.191, 3719.111,3717.904
+AIC(model3, model4)
+anova(model3, model4)
+AIC(model3wo6, model4wo6)
+anova(model3wo6, model4wo6)
+#A1C model 3 3853.696, 3841.191
+#AIC model 4 3719.111,3717.904
 
 
 #Model 5:log-transformation of outcome
@@ -151,7 +155,7 @@ model6 <- update(model5, .~.-region:poverty)
 summary(model6)
 #R^2=0.5039, AdjR^2=0.4946
 #logdocrate, logpopdens, unemp, NC/S/W, and poverty significant
-anova(model5, model6) #F-statistic p= 0.06473; no statistically sig improvement in model fit
+anova(model6,model5) #F-statistic p= 0.06473; no statistically sig improvement in model fit
 AIC(model6,model5)
 #A1c of model5 slightly better than 6; but only diff of 1.43
 plot(model6)
