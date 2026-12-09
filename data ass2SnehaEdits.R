@@ -166,3 +166,125 @@ vif(model5)
 vif(model6)
 #Reduction in multicollinearity after removal of interaction term btw region and poverty
 
+
+
+
+
+model6allquad <- update(model6povdocquad,
+                        .~.+pop18squared)
+
+summary(model6allquad)
+anova(model6povdocquad, model6allquad)
+AIC(model6povdocquad, model6allquad)
+vif(model6allquad)
+
+par(mfrow=c(2,2))
+plot(model6allquad)
+#R^2=0.5296, AdjR^2=0.5175
+#All predictors statistically significant, including all 3 quadratic terms.
+#Addition of quadratic term for pop18 to model6povdocquad significantly improves fit (F=6.1263, p=0.01371).
+#Reduction in AIC from 341.7721 to 337.5187.
+
+#Structural multicollinearity, esp for pop18 and pop18squared (VIFs>50).
+
+#Mean-centering (full sample means retained for sensitivity analyses)
+poverty_mc <- df$poverty-mean(df$poverty)
+pop18_mc <- df$pop18-mean(df$pop18)
+log_docrate_mc <-log_docrate-mean(log_docrate)
+
+poverty_mcsquared <- poverty_mc^2
+pop18_mcsquared <- pop18_mc^2
+log_docrate_mcsquared <- log_docrate_mc^2
+
+df$poverty_mc <- poverty_mc
+df$pop18_mc <- pop18_mc
+df$log_docrate_mc <- log_docrate_mc
+df$poverty_mcsquared <- poverty_mcsquared
+df$pop18_mcsquared <- pop18_mcsquared
+df$log_docrate_mcsquared <- log_docrate_mcsquared
+
+#Mean-centered with all quadratic terms
+
+model6mc <- update(model6allquad, .~.
+                   -poverty -povertysquared 
+                   -pop18squared -pop18
+                   -log_docrate -log_docratesquared
+                   +poverty_mc +poverty_mcsquared
+                   +pop18_mc +pop18_mcsquared
+                   +log_docrate_mc +log_docrate_mcsquared)
+                   
+                   
+summary(model6mc)
+vif(model6mc)
+AIC (model6allquad, model6mc)
+plot(model6mc)
+
+#R^2=0.5296, AdjR^2=0.5175
+#All slope coefficients statistically sig; reduced VIFs following mean-centering
+
+#R^2, AdjR^2, AIC, regression diagnostics all the same
+#Sensitivity analysis of influential observations
+par(mfrow=c(1,1))
+
+cook <- cooks.distance(model6mc)
+top5cook <- order(cook, decreasing=TRUE)[1:5]
+top5cook
+
+plot(cook, type="h",
+     main="Cook's Distance",
+     xlab="Observation",
+     ylab="Cook's Distance",
+     ylim=c(0,max(cook)*1.2))
+
+abline(h=4/nobs(model6mc), col="red", lty=2) #screening threshold
+
+text(top5cook, cook[top5cook],
+     labels=top5cook, pos=3, cex=0.8)
+
+#Five observations with largest Cook's distances:
+#405, 6, 337, 407, 362
+df[top5cook,]
+
+
+#Sensitivity analyses
+
+model6mcwo6 <- update(model6mc, subset=-6)
+summary(model6mcwo6)
+#R^2=.5292, AdjR^2=0.517
+model6wot5cook <- update(model6mc, subset=-top5cook)
+summary(model6wot5cook)
+
+par(mfrow=c(2,2))
+plot(model6wot5cook)
+par(mfrow=c(1,1))
+
+
+#Final model selection
+model7 <- update(model6mc, .~.-pop18_mcsquared)
+summary(model7)
+vif(model7)
+par(mfrow=c(2,2))
+plot(model7)
+AIC(model6mc, model7)
+#R^2=0.5229, AdjR^2=0.5118; AIC=341.7721
+#Higher AIC (+4.25) and lower AdjR^2 (-0.0057) vs model6mc
+#Similar diagnostics: some curvature, QQ lower tail departure, mild heteroscedasticity
+#Low VIFs; favor parsimony and robustness given sensitivity of quadratic pop18
+#Retain all 440 obs in final model
+par(mfrow=c(1,1))
+#Sensitivity analysis
+model7wo6 <- update(model7, subset=-6)
+model7sens <- update(model7, subset=-top5cook)
+
+summary(model7wo6)
+summary(model7sens)
+
+
+###Final Model
+model_final <- model7
+
+summary(model_final)
+confint(model_final)
+vif(model_final)
+
+
